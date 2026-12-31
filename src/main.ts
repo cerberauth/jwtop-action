@@ -7,6 +7,7 @@ import {
   setOutput
 } from '@actions/core'
 import { exec, ExecOptions } from '@actions/exec'
+import { hasFlag } from '@cerberauth/gha-reportx'
 
 import { getToken, installVersion } from './installer.js'
 import {
@@ -60,6 +61,11 @@ export async function run(): Promise<void> {
     const report = REPORTABLE_COMMANDS.has(command)
       ? await prepareReport(commandArgs)
       : undefined
+
+    const minConfidence = getInput('min-confidence')
+    if (report && minConfidence && !hasFlag(commandArgs, '--min-confidence')) {
+      commandArgs.push('--min-confidence', minConfidence)
+    }
 
     const telemetry = getInput('telemetry')
     if (telemetry === 'false' || telemetry === '0') {
