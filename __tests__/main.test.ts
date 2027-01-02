@@ -121,6 +121,27 @@ describe('main.ts', () => {
     expect(core.setFailed).not.toHaveBeenCalled()
   })
 
+  it('passes min-confidence to crack', async () => {
+    mockInputs({ command: 'crack', args: TOKEN, 'min-confidence': 'confirmed' })
+
+    await run()
+
+    expect(flagValue('--min-confidence')).toBe('confirmed')
+  })
+
+  it('keeps the --min-confidence given in args', async () => {
+    mockInputs({
+      command: 'crack',
+      args: '--min-confidence=tentative',
+      'min-confidence': 'confirmed'
+    })
+
+    await run()
+
+    expect(jwtopArgs()).toContain('--min-confidence=tentative')
+    expect(jwtopArgs()).not.toContain('confirmed')
+  })
+
   it('appends --sqa-opt-out when telemetry is disabled', async () => {
     mockInputs({ command: 'decode', args: TOKEN, telemetry: 'false' })
 
